@@ -1,0 +1,16 @@
+{% extends "kb/base.html" %}
+{% block content %}
+<h2>Documents</h2>
+<form method="post" enctype="multipart/form-data" style="margin-bottom:20px;">
+  {% csrf_token %}
+  <input type="file" name="files" multiple accept=".pdf,.txt,.md">
+  <button type="submit" onclick="this.textContent='Processing… (can take minutes)'">Upload &amp; index</button>
+  <p class="muted">Each file is split at every chunk size ({% for s in sizes %}{{ s }}{% if not forloop.last %}, {% endif %}{% endfor %} tokens) and embedded. The page waits until indexing finishes.</p>
+</form>
+<table>
+  <tr><th>Title</th><th>Characters</th>{% for s in sizes %}<th>{{ s }}t chunks</th>{% endfor %}</tr>
+  {% for row in docs %}
+  <tr><td>{{ row.doc.title }}</td><td>{{ row.doc.n_chars }}</td>{% for s, n in row.counts %}<td>{{ n }}</td>{% endfor %}</tr>
+  {% empty %}<tr><td colspan="9" class="muted">No documents yet.</td></tr>{% endfor %}
+</table>
+{% endblock %}

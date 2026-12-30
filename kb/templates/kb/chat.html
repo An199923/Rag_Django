@@ -1,0 +1,53 @@
+{% extends "kb/base.html" %}
+{% block content %}
+<h2>Ask the documents</h2>
+<div style="display:flex; gap:12px; flex-wrap:wrap; margin-bottom:12px;">
+  <label>Mode
+    <select id="mode"><option value="rag">RAG</option><option value="llm">LLM only (no retrieval)</option></select>
+  </label>
+  <label>Chunk size (tokens)
+    <select id="size">{% for s in chunk_sizes %}<option value="{{ s }}" {% if s == default_size %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+  </label>
+  <label>Top-K
+    <select id="k">{% for k in top_ks %}<option value="{{ k }}" {% if k == default_k %}selected{% endif %}>{{ k }}</option>{% endfor %}</select>
+  </label>
+</div>
+<textarea id="q" rows="3" style="width:100%" placeholder="Type your question…"></textarea>
+<p><button id="go">Ask</button> <span class="muted" id="state"></span></p>
+<div id="out"></div>
+
+<script>
+const csrf = "{{ csrf_token }}";
+const $ = id => document.getElementById(id);
+$("mode").onchange = () => { const off = $("mode").value === "llm"; $("size").disabled = off; $("k").disabled = off; };
+
+$("go").onclick = async () => {
+  const question = $("q").value.trim(); if (!question) return;
+  $("go").disabled = true; $("state").textContent = "Working…"; $("out").innerHTML = "";
+  try {
+    const r = await fetch("/ask/", {
+      method: "POST", headers: {"Content-Type": "application/json", "X-CSRFToken": csrf},
+      body: JSON.stringify({question, mode: $("mode").value, chunk_size: $("size").value, top_k: $("k").value})
+    });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || r.status);
+    const box = document.createElement("div");
+    const ans = document.createElement("p"); ans.style.whiteSpace = "pre-wrap";
+    ans.textContent = j.error ? "Error: " + j.error : j.answer; box.appendChild(ans);
+    const t = document.createElement("p"); t.className = "muted";
+    t.textContent = `run #${j.run_id} · retrieval ${j.retrieval_ms ? Math.round(j.retrieval_ms) + " ms" : "–"} · generation ${Math.round(j.generation_ms || 0)} ms · total ${Math.round(j.total_ms)} ms · prompt ${j.prompt_tokens ?? "–"} tokens`;
+    box.appendChild(t);
+    if (j.sources && j.sources.length) {
+      const d = document.createElement("details"); const s = document.createElement("summary"); s.textContent = j.sources.length + " sources"; d.appendChild(s);
+      j.sources.forEach((c, i) => {
+        const p = document.createElement("div"); p.style.cssText = "margin:8px 0;padding:8px 10px;border-left:3px solid var(--accent);background:var(--panel);border-radius:4px;font-size:13px;white-space:pre-wrap";
+        p.textContent = `[${i + 1}] ${c.document} · chunk ${c.position} · similarity ${c.score}\n` + c.text; d.appendChild(p);
+      });
+      box.appendChild(d);
+    }
+    $("out").appendChild(box);
+  } catch (e) { $("out").textContent = "Request failed: " + e.message; }
+  $("go").disabled = false; $("state").textContent = "";
+};
+</script>
+{% endblock %}

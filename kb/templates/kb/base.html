@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}RAG Study{% endblock %}</title>
+<style>
+  :root { --bg:#fff; --panel:#f5f6f8; --text:#1c1e21; --muted:#6b7280; --border:#e2e4e8; --accent:#2f6fed; --warn:#b45309; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#14161a; --panel:#1b1e23; --text:#e6e8eb; --muted:#9aa1ab; --border:#2a2e35; --accent:#6c9bff; --warn:#f0b35a; } }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--text); }
+  nav { display:flex; gap:18px; align-items:center; padding:12px 20px; border-bottom:1px solid var(--border); background:var(--panel); }
+  nav a { color:var(--text); text-decoration:none; font-size:14px; } nav a:hover { color:var(--accent); }
+  nav .brand { font-weight:600; margin-right:auto; }
+  main { max-width:860px; margin:0 auto; padding:20px 16px 60px; }
+  button, .btn { padding:9px 16px; border:none; border-radius:8px; background:var(--accent); color:#fff; font-size:14px; cursor:pointer; }
+  button:disabled { opacity:.5; }
+  select, input[type=file], textarea { padding:8px 10px; border:1px solid var(--border); border-radius:8px; background:var(--bg); color:var(--text); font:inherit; }
+  .msgs { list-style:none; padding:0; } .msgs li { padding:8px 12px; border-radius:8px; margin-bottom:8px; background:var(--panel); font-size:14px; }
+  .msgs li.error { color:var(--warn); }
+  table { width:100%; border-collapse:collapse; font-size:14px; } th, td { text-align:left; padding:8px; border-bottom:1px solid var(--border); }
+  .muted { color:var(--muted); font-size:13px; }
+</style>
+</head>
+<body>
+<nav>
+  <span class="brand">RAG Study</span>
+  <a href="{% url 'chat' %}">Chat</a>
+  <a href="{% url 'documents' %}">Documents</a>
+  <a href="/admin/kb/experimentrun/">Runs</a>
+  <a href="/admin/kb/question/">Questions</a>
+</nav>
+<main>
+  {% if messages %}<ul class="msgs">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>{% endif %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>
