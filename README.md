@@ -1,4 +1,5 @@
 <<<<<<< HEAD
+<<<<<<< HEAD
 # RAG Study (Django + PostgreSQL/pgvector)
 
 Experimental platform for the proposal: LLM-only vs RAG, chunk sizes 250/500/750/1000 tokens, Top-K 1/3/5/10.
@@ -60,7 +61,4 @@ Open http://localhost:8010 (log in with the superuser).
 - retrieval_ms includes embedding the question; generation_ms is the Gemini call (includes network time); total_ms is both.
 - LLM-judge scores use the same Gemini model that answers (self-preference bias). Compare with the human columns.
 - For LLM-only runs, faithfulness is checked against the reference answer + default-config retrieved chunks.
-=======
-# Rag_Django
-This project is about the knowledge base(postgres and pgvector) rag integration and implementation of chatbot using django
->>>>>>> 20d1fb353235865eda6a197fea7e44f590a14d85
+
